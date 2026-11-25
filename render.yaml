@@ -1,12 +1,13 @@
 # Render Blueprint: the server and the client as two free services.
-# In Render: New > Blueprint, pick this repo, enter GEMINI_API_KEY, apply.
 #
-# The two URLs below assume Render gives each service its own name as the
-# subdomain. If a name is taken, Render adds a suffix: then update
-# FRONTEND_ORIGIN and VITE_SOCKET_URL to the real URLs and redeploy both.
+# This describes the two services the live demo already runs on
+# (codetogether-rqqk.onrender.com and codetogether-client.onrender.com). To
+# run your own copy: New > Blueprint, pick your fork, enter GEMINI_API_KEY,
+# apply, then set FRONTEND_ORIGIN and VITE_SOCKET_URL to the URLs Render
+# gives your services and redeploy both.
 services:
   - type: web
-    name: ankit-codetogether-api
+    name: codetogether
     runtime: node
     plan: free
     rootDir: Server
@@ -19,12 +20,12 @@ services:
         sync: false
       # The client's address. The server refuses sockets from other origins.
       - key: FRONTEND_ORIGIN
-        value: https://ankit-codetogether.onrender.com
+        value: https://codetogether-client.onrender.com
       - key: BACKEND_URL
-        value: https://ankit-codetogether-api.onrender.com
+        value: https://codetogether-rqqk.onrender.com
 
   - type: web
-    name: ankit-codetogether
+    name: codetogether-client
     runtime: static
     buildCommand: cd Client && npm ci && npm run build
     staticPublishPath: ./Client/dist
@@ -32,4 +33,4 @@ services:
     envVars:
       # Read at build time: the server the browser connects to.
       - key: VITE_SOCKET_URL
-        value: https://ankit-codetogether-api.onrender.com
+        value: https://codetogether-rqqk.onrender.com

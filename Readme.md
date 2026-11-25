@@ -240,20 +240,22 @@ production build, on every push and pull request.
 
 ## Deploying your own instance
 
-[`render.yaml`](render.yaml) is a Render Blueprint for both services on the free
-plan. In Render choose **New → Blueprint**, pick this repo, enter
-`GEMINI_API_KEY` when asked, and apply. It creates:
+The live demo runs as two free Render services, described in
+[`render.yaml`](render.yaml):
 
-| Service | Type | Builds from | URL it expects |
+| Service | Type | Builds from | URL |
 |---|---|---|---|
-| `ankit-codetogether-api` | Web service (Node) | `Server/` | `https://ankit-codetogether-api.onrender.com` |
-| `ankit-codetogether` | Static site | `Client/` → `Client/dist` | `https://ankit-codetogether.onrender.com` |
+| `codetogether` | Web service (Node 22) | `Server/` | `https://codetogether-rqqk.onrender.com` |
+| `codetogether-client` | Static site | `Client/` → `dist` | `https://codetogether-client.onrender.com` |
 
-The client needs the server's URL at build time (`VITE_SOCKET_URL`), and the
-server only accepts sockets from the client's URL (`FRONTEND_ORIGIN`, see
-[`Server/src/cors.js`](Server/src/cors.js)). If Render adds a suffix to either
-name because it is taken, set those two variables to the real URLs and redeploy
-both. Pushes to `main` redeploy each service.
+To run your own copy, choose **New → Blueprint** in Render, pick your fork and
+enter `GEMINI_API_KEY`. Then set `VITE_SOCKET_URL` on the client to your
+server's URL (it is read at build time) and `FRONTEND_ORIGIN` on the server to
+your client's URL (the server refuses sockets from other origins, see
+[`Server/src/cors.js`](Server/src/cors.js)), and redeploy both.
+
+Deploy the two together: a client and server from different versions of this
+repo don't speak the same protocol.
 
 `REDIS_URL` is optional: it only matters with more than one server instance,
 which the free plan doesn't run. Code execution needs Docker, which Render's

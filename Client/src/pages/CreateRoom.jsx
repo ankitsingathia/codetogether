@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { Shuffle } from "lucide-react"
 import { checkUsername, connectSocket } from "../lib/RoomSocket"
 import { Button } from "../components/ui/Button"
 import { Input } from "../components/ui/Input"
 import { Label } from "../components/ui/Label"
+import { ServerWaking } from "../components/ServerWaking"
+import { useServerWaking } from "../lib/useServerWaking"
 
 // Same rules the server applies.
 const ROOM_ID = /^[a-z0-9]{3}-[a-z0-9]{4}-[a-z0-9]{3}$/
@@ -24,9 +26,10 @@ export default function CreateRoom() {
   const [error, setError] = useState(null) // { field, message }
   const [checking, setChecking] = useState(false)
 
-  useEffect(() => {
-    connectSocket()
-  }, [])
+  // Connect as soon as the page opens, so a sleeping server starts waking
+  // while the visitor types.
+  const [socket] = useState(() => connectSocket())
+  const waking = useServerWaking(socket)
 
   const handleJoin = async (e) => {
     e.preventDefault()
@@ -79,6 +82,7 @@ export default function CreateRoom() {
       </div>
 
       <form onSubmit={handleJoin} noValidate className="rounded-xl border border-line bg-panel p-6 sm:p-7">
+        <ServerWaking status={waking} className="mb-6" />
         <div>
           <div className="flex items-baseline justify-between">
             <Label htmlFor="roomId">Room ID</Label>

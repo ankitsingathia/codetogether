@@ -10,6 +10,8 @@ import { CodeEditor } from "../components/CodeEditor"
 import { Console } from "../components/Console"
 import { CodeReview } from "../components/CodeReview"
 import { CodeAssistant } from "../components/CodeAssistant"
+import { ServerWaking } from "../components/ServerWaking"
+import { useServerWaking } from "../lib/useServerWaking"
 
 import {
   connectSocket,
@@ -58,6 +60,8 @@ export default function EditorPage() {
   // The room's shared document. Created per visit, before joining, so the
   // first state from the server has somewhere to go.
   const [collab, setCollab] = useState(null)
+  const [socket, setSocket] = useState(null)
+  const waking = useServerWaking(socket)
   // username -> cursor colour, from awareness, so avatars match carets.
   const [cursorColors, setCursorColors] = useState({})
 
@@ -88,6 +92,7 @@ export default function EditorPage() {
     }
 
     socketRef.current = connectSocket()
+    setSocket(socketRef.current)
     if (!socketRef.current) return
 
     const roomCollab = createCollab(socketRef.current, roomId, username)
@@ -173,6 +178,7 @@ export default function EditorPage() {
     return () => {
       roomCollab.destroy()
       setCollab(null)
+      setSocket(null)
       disconnectSocket()
     }
   }, [username, navigate, roomId])
@@ -327,6 +333,12 @@ export default function EditorPage() {
           </Button>
         </div>
       </div>
+
+      {waking && (
+        <div className="shrink-0 border-b border-line bg-panel px-3 py-2 sm:px-4">
+          <ServerWaking status={waking} />
+        </div>
+      )}
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="min-h-[45vh] flex-1 bg-panel lg:min-h-0">

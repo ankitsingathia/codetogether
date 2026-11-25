@@ -1,6 +1,8 @@
+import { useEffect } from "react"
 import { ArrowRight } from "lucide-react"
 import { Button } from "../components/ui/Button"
 import { PairDemo } from "../components/PairDemo"
+import { wakeServer } from "../lib/RoomSocket"
 
 const FACTS = [
   {
@@ -18,6 +20,10 @@ const FACTS = [
 ]
 
 export default function HomePage() {
+  useEffect(() => {
+    wakeServer()
+  }, [])
+
   return (
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:pt-20">

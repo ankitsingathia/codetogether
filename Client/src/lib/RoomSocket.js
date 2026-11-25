@@ -3,9 +3,19 @@ import { io } from "socket.io-client"
 
 let socket = null
 
+const SERVER_URL = import.meta.env.VITE_SOCKET_URL
+
+// Starts waking the server without waiting for an answer. On the free plan
+// it sleeps when idle, so pinging it from the home page gives it a head start
+// while the visitor is still reading.
+export function wakeServer() {
+  if (!SERVER_URL) return
+  fetch(`${SERVER_URL.replace(/\/$/, "")}/health`, { mode: "no-cors", cache: "no-store" }).catch(() => {})
+}
+
 export function connectSocket() {
   if (!socket) {
-    socket = io(import.meta.env.VITE_SOCKET_URL)
+    socket = io(SERVER_URL)
 
     socket.on("connect", () => {
       console.log("Socket connected:", socket.id)
